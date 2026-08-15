@@ -90,7 +90,8 @@ function dispararDados() {
     feedbackStatus.innerText = "Verificando credenciais...";
 
     // Requisição apontando explicitamente para o host local e a porta correta para evitar falhas de escopo no WSL
-    fetch('http://localhost:3000/api/demonstracao-video', {
+    fetch('/api/demonstracao-video', {
+
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
