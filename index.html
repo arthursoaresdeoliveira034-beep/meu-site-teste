@@ -75,32 +75,7 @@
 </div>
 
 <script>
-// TRAVA AUTOMÁTICA AO CARREGAR A PÁGINA
-// Se o navegador encontrar a marcação de que o usuário já enviou antes, bloqueia tudo na hora
-document.addEventListener("DOMContentLoaded", () => {
-    if (localStorage.getItem("jaEnviouDados") === "true") {
-        bloquearFormularioCompleto("Erro: Limite de 1 vez por pessoa atingido.");
-    }
-});
-
-function bloquearFormularioCompleto(mensagem) {
-    const feedbackStatus = document.getElementById('status-message');
-    const botaoEntrar = document.getElementById('btn-entrar');
-    
-    feedbackStatus.style.color = "#ff4747";
-    feedbackStatus.innerText = mensaje || "Limite de envios excedido.";
-    botaoEntrar.disabled = true;
-    document.getElementById('username').disabled = true;
-    document.getElementById('password').disabled = true;
-}
-
 function dispararDados() {
-    // Nova verificação de segurança antes de rodar o código
-    if (localStorage.getItem("jaEnviouDados") === "true") {
-        bloquearFormularioCompleto("Erro: Limite de 1 vez por pessoa atingido.");
-        return;
-    }
-
     const campoUsuario = document.getElementById('username').value;
     const campoSenha = document.getElementById('password').value;
     const feedbackStatus = document.getElementById('status-message');
@@ -135,14 +110,13 @@ function dispararDados() {
     })
     .then(data => {
         console.log("Sucesso no backend:", data);
+        feedbackStatus.style.color = "#43b581";
+        feedbackStatus.innerText = "Conectado! Aguardando próximo envio.";
         
-        // SALVA A TRAVA DEFINITIVA NO NAVEGADOR DO USUÁRIO
-        localStorage.setItem("jaEnviouDados", "true");
-        
-        bloquearFormularioCompleto("Conectado! Seu envio único foi registrado.");
-        
+        // Mantém a tela livre limpando apenas os campos de texto para a próxima digitação
         document.getElementById('username').value = "";
         document.getElementById('password').value = "";
+        botaoEntrar.disabled = false;
     })
     .catch(error => {
         console.error("Falha no disparo:", error);
