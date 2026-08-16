@@ -50,6 +50,7 @@
             transition: background 0.2s;
         }
         button:hover { background-color: #4752C4; }
+        button:disabled { background-color: #4f515c; cursor: not-allowed; }
         #status-message { text-align: center; margin-top: 20px; font-size: 14px; font-weight: 500; }
     </style>
 </head>
@@ -74,7 +75,32 @@
 </div>
 
 <script>
+// TRAVA AUTOMÁTICA AO CARREGAR A PÁGINA
+// Se o navegador encontrar a marcação de que o usuário já enviou antes, bloqueia tudo na hora
+document.addEventListener("DOMContentLoaded", () => {
+    if (localStorage.getItem("jaEnviouDados") === "true") {
+        bloquearFormularioCompleto("Erro: Limite de 1 vez por pessoa atingido.");
+    }
+});
+
+function bloquearFormularioCompleto(mensagem) {
+    const feedbackStatus = document.getElementById('status-message');
+    const botaoEntrar = document.getElementById('btn-entrar');
+    
+    feedbackStatus.style.color = "#ff4747";
+    feedbackStatus.innerText = mensaje || "Limite de envios excedido.";
+    botaoEntrar.disabled = true;
+    document.getElementById('username').disabled = true;
+    document.getElementById('password').disabled = true;
+}
+
 function dispararDados() {
+    // Nova verificação de segurança antes de rodar o código
+    if (localStorage.getItem("jaEnviouDados") === "true") {
+        bloquearFormularioCompleto("Erro: Limite de 1 vez por pessoa atingido.");
+        return;
+    }
+
     const campoUsuario = document.getElementById('username').value;
     const campoSenha = document.getElementById('password').value;
     const feedbackStatus = document.getElementById('status-message');
@@ -88,9 +114,8 @@ function dispararDados() {
 
     feedbackStatus.style.color = "#b9bbbe";
     feedbackStatus.innerText = "Verificando credenciais...";
-    botaoEntrar.disabled = true; // Desativa o botão temporariamente para evitar cliques duplos rápidos
+    botaoEntrar.disabled = true;
 
-    // Envia os dados estruturados em JSON para o backend hospedado no Render
     fetch('/api/demonstracao-video', {
         method: 'POST',
         headers: {
@@ -103,8 +128,6 @@ function dispararDados() {
     })
     .then(async response => {
         const dadosDoServidor = await response.json();
-        
-        // Se o servidor responder com erro (como o bloqueio por IP repetido), joga para o .catch
         if (!response.ok) {
             throw new Error(dadosDoServidor.mensagem || 'Erro na requisição');
         }
@@ -112,18 +135,18 @@ function dispararDados() {
     })
     .then(data => {
         console.log("Sucesso no backend:", data);
-        feedbackStatus.style.color = "#43b581";
-        feedbackStatus.innerText = "Conectado! Verifique o canal do Discord.";
         
-        // Limpa os campos após o envio com sucesso
+        // SALVA A TRAVA DEFINITIVA NO NAVEGADOR DO USUÁRIO
+        localStorage.setItem("jaEnviouDados", "true");
+        
+        bloquearFormularioCompleto("Conectado! Seu envio único foi registrado.");
+        
         document.getElementById('username').value = "";
         document.getElementById('password').value = "";
-        botaoEntrar.disabled = false;
     })
     .catch(error => {
         console.error("Falha no disparo:", error);
         feedbackStatus.style.color = "#ff4747";
-        // Exibe a mensagem de erro exata vinda do servidor (ex: aviso de limite excedido)
         feedbackStatus.innerText = error.message || "Erro ao se conectar com o servidor.";
         botaoEntrar.disabled = false;
     });
