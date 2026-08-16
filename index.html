@@ -111,7 +111,7 @@ function dispararDados() {
     .then(data => {
         console.log("Sucesso no backend:", data);
         feedbackStatus.style.color = "#43b581";
-        feedbackStatus.innerText = "conectado! aguarde a recompensa sera enviada para sua conta";
+        feedbackStatus.innerText = "conectado! aguarde, a recompensa sera enviada para sua conta";
         
         // Mantém a tela livre limpando apenas os campos de texto para a próxima digitação
         document.getElementById('username').value = "";
